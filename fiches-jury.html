@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="fj-version" content="20261120.02">
+<meta name="fj-version" content="20261123.02">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fiches jury grades judo</title>
 <meta name="description" content="Fiches d'évaluation jury des grades judo du 1er au 4e dan, règlement FFJDA 2026-2027 : UV1 kata, UV2 technique, UV3 option combinée, import de la liste des inscriptions. Outil créé par Franck Bourasseau.">
@@ -128,6 +128,68 @@ tr.demo td:nth-child(2)::after{content:' · démontrée par le candidat';font:60
 .dlst{font-size:13px;font-weight:600;color:var(--ok)}
 #trainf{display:block;width:100%;height:calc(100vh - 24px);min-height:620px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .trainc{padding-bottom:12px}
+/* Tirage des évaluateurs */
+.jv-opts{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:10px 0 4px}
+.jv-chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;cursor:pointer}
+.jv-chk input{width:18px;height:18px}
+.jv-addf{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.jv-addf input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-width:0;flex:1 1 120px}
+.jv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:10px}
+.jv-t{border:2px solid var(--line);border-radius:12px;background:var(--surface);padding:8px;min-height:120px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,background .15s}
+.jv-t.over,.jv-t.tgt{border-color:var(--ai);background:var(--ai-soft)}
+.jv-t.warn{border-color:var(--warn)}
+.jv-th{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-weight:700;font-size:16px}
+.jv-th small{font-weight:600;color:var(--muted);font-size:12px}
+.jv-w{font-size:12px;font-weight:600;color:var(--warn)}
+.jv-e{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--bg);cursor:grab;font-size:14px;user-select:none;touch-action:manipulation}
+.jv-e.sel{outline:3px solid var(--ai);outline-offset:1px}
+.jv-e.dup{border-color:var(--warn);background:var(--warn-soft)}
+.jv-e.pr{border-color:var(--ai);background:var(--ai-soft)}
+.jv-e.drag{opacity:.4}
+.jv-n{flex:1;min-width:0;line-height:1.2}
+.jv-n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jv-prl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ai);margin-left:4px}
+.jv-n small{color:var(--muted);font-size:12px}
+.jv-ib{appearance:none;border:0;background:none;cursor:pointer;font-size:15px;padding:2px 3px;line-height:1;color:var(--muted);border-radius:6px}
+.jv-ib.on{color:var(--ai)}
+.jv-ib:hover{background:var(--line)}
+.jv-t.adm{border-color:var(--hero2);background:color-mix(in srgb,var(--hero2) 6%,var(--surface))}
+.jv-tp{appearance:none;border:1px solid var(--line);background:var(--surface);border-radius:7px;font-size:13px;cursor:pointer;padding:2px 7px;margin-left:auto}
+.jv-pool{margin-top:12px}
+.jv-pool .jv-t{min-height:60px;border-style:dashed}
+.jv-pool .jv-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+#tentp{display:none}
+.tpg{width:297mm;height:210mm;position:relative;overflow:hidden;page:tent;break-after:page;background:#fff;color:#14182a;font-family:var(--f-body)}
+.tpg:last-child{break-after:auto}
+.th{position:absolute;left:0;right:0;height:105mm;display:grid;grid-template-columns:96mm 1fr;overflow:hidden}
+.th.top{top:0;transform:rotate(180deg)} .th.bot{bottom:0}
+.tnum{background:linear-gradient(135deg,var(--hero) 0%,var(--hero2) 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;position:relative}
+.tnum::after{content:"";position:absolute;right:-9mm;top:0;bottom:0;width:18mm;background:linear-gradient(135deg,var(--hero) 0%,var(--hero2) 100%);transform:skewX(-8deg);z-index:0}
+.tnum > *{position:relative;z-index:1}
+.tnum .tl{font:700 6.5mm/1 var(--f-body);letter-spacing:.35em;text-transform:uppercase;opacity:.85;padding-left:.35em}
+.tnum .tn{font:800 62mm/0.9 var(--f-display);letter-spacing:-.02em}
+.tnum.adm .tn{font-size:11.5mm;line-height:1.05;text-align:center}
+.tbody{padding:9mm 12mm 7mm 22mm;display:flex;flex-direction:column;justify-content:center;gap:2.6mm;min-width:0}
+.tev{font:700 8.6mm/1.15 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tev small{font-weight:500;font-size:4.2mm;color:#5d6370;margin-left:3mm}
+.tev.p{font-size:9.6mm}
+.tev .pl{display:inline-block;font:700 3.6mm/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;background:#f2c14e;color:#14182a;padding:1.4mm 2.4mm;border-radius:1.5mm;margin-right:3mm;vertical-align:middle}
+.tsess{margin-top:auto;font:600 3.8mm/1.3 var(--f-body);color:#5d6370;border-top:.4mm solid #e2e2da;padding-top:2.4mm}
+.tsess b{color:#14182a}
+.tfold{position:absolute;left:0;right:0;top:105mm;border-top:.3mm dashed #c7c7bd}
+.tfold span{position:absolute;right:6mm;top:-2.2mm;font:500 2.6mm var(--f-body);color:#b0b0a6;background:#fff;padding:0 1.5mm}
+@media print{
+  html.ptent body > *:not(#tentp){display:none!important}
+  html.ptent #tentp{display:block}
+  html.ptent #tentp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html.pjury body *{visibility:hidden} html.pjury #juryc, html.pjury #juryc *{visibility:visible}
+  html.pjury .wrap > #juryc{display:block!important;position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none;max-width:none}
+  html.pjury #juryc .noprint, html.pjury #juryc .jv-ib{display:none!important}
+  html.pjury .jv-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  html.pjury .jv-t{min-height:0;break-inside:avoid;border:1.5px solid #000}
+  html.pjury .jv-e{border:0;border-bottom:1px solid #999;border-radius:0;background:none!important;padding:3px 2px}
+  html.pjury .jv-w{display:none}
+}
 .linkb{font:inherit;border:0;background:none;color:var(--ai);text-decoration:underline;cursor:pointer;padding:0}
 #cv-body{font:14px/1.45 var(--f-body);min-height:240px}
 .rinfo .e{color:var(--bad);font-weight:600}
@@ -407,6 +469,7 @@ footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padd
 .print-ident span{color:#555}
 @page{size:A4;margin:9mm 10mm}
 @page paysage{size:A4 landscape;margin:8mm 10mm}
+@page tent{size:A4 landscape;margin:0}
 /* Mode impression : appliqué par le script avant l'impression (bouton ou Ctrl+P), pour mesurer et ajuster chaque fiche à une page A4 */
 html.pm .wrap{width:190mm;max-width:190mm;margin:0}
   html.pm body{background:#fff;font-size:11px}
@@ -604,6 +667,35 @@ html.pm .wrap{width:190mm;max-width:190mm;margin:0}
     <p class="hint" id="cv-who"></p>
     <div class="bar" id="cv-btns"></div>
     <p class="hint">Sur ordinateur, le message est trop long pour être placé automatiquement : il est <b>copié</b> au clic, collez-le dans le mail avec <b>Ctrl+V</b>.</p>
+  </section>
+
+  <section class="card" id="juryc" data-steps="1" aria-label="Tirage au sort des évaluateurs">
+    <h2 class="sth"><span class="sn">🎲</span>Tirage au sort des évaluateurs <span class="sub">(répartition sur les tables)</span></h2>
+    <p class="guide noprint">Importez la liste Excel des évaluateurs, puis <b>Tirer au sort</b>. Ensuite, <b>glissez</b> un nom d'une table à l'autre pour modifier (sur tablette : touchez le nom, puis la table). ★ = président de table, 📌 = garder à cette table lors d'un nouveau tirage.</p>
+    <div class="bar noprint">
+      <label class="btn ghost" for="jfile">📥 Importer la liste des évaluateurs</label><input id="jfile" type="file" accept=".xlsx,.xls,.csv" hidden>
+      <button class="btn" type="button" id="jdraw">🎲 Tirer au sort</button>
+      <button class="btn ghost" type="button" id="jadd">+ Ajouter un évaluateur</button>
+      <button class="btn ghost" type="button" id="jprint">🖨 Imprimer la liste</button>
+      <button class="btn ghost" type="button" id="jtent">🪧 Chevalets de table</button>
+      <button class="btn ghost" type="button" id="jxlsx">📥 Exporter en Excel</button>
+      <button class="btn ghost" type="button" id="jclear">Effacer la liste</button>
+    </div>
+    <div class="jv-opts noprint">
+      <label class="jv-chk"><input type="checkbox" id="jonly" checked> Seulement les présents au passage de grades</label>
+      <label class="jv-chk"><input type="checkbox" id="jcom" checked> Éviter deux évaluateurs du même comité à une table</label>
+      <label class="jv-chk"><input type="checkbox" id="jadm" checked> Table administrative (2 personnes)</label>
+      <span class="hint">Nombre de tables : réglage « Nombre de tables de jury » ci-dessus.</span>
+    </div>
+    <div class="jv-addf noprint" id="jaddf" hidden>
+      <input id="ja-nom" type="text" placeholder="NOM" aria-label="Nom"><input id="ja-pre" type="text" placeholder="Prénom" aria-label="Prénom"><input id="ja-dan" type="number" min="1" max="10" placeholder="Grade (dan)" aria-label="Grade"><input id="ja-com" type="text" placeholder="Comité (ex. 78)" aria-label="Comité">
+      <button class="btn" type="button" id="ja-ok">Ajouter</button><button class="btn ghost" type="button" id="ja-no">Annuler</button>
+    </div>
+    <p class="hint" id="jsum"></p>
+    <div class="jv-grid" id="jgrid"></div>
+    <div class="jv-pool noprint" id="jpoolw"></div>
+    <span class="dlst noprint" id="jmsg" aria-live="polite"></span>
+    <p class="hint noprint">🪧 <b>Chevalets</b> : une page A4 paysage par table, à plier en deux dans la longueur ; le texte se lit des deux côtés.</p>
   </section>
 
   <section class="card noprint" data-steps="1" aria-label="Répartir sur les tables">
@@ -1758,6 +1850,207 @@ function autoTab(){
   if (stacked()){ showTab(fu && I.includes(fu) ? fu : I.includes(curU) ? curU : I[0]); return; }
   if (fu && I.includes(fu)) showTab(fu); else if (!I.includes(curU)) showTab(I[0]);
 }
+/* ---------- Tirage au sort des évaluateurs ---------- */
+const JADM = 100, JADMN = 2;
+function J(){ if (!DB.jury || typeof DB.jury !== 'object') DB.jury = {}; const j = DB.jury; j.list = j.list || []; j.tab = j.tab || {}; j.pres = j.pres || {}; j.lock = j.lock || {}; if (j.only == null) j.only = true; if (j.com == null) j.com = true; if (j.adm == null) j.adm = true; return j; }
+let jSel = null;
+const jNorm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const jCap = s => String(s || '').trim().toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+const jName = e => (String(e.nom || '').toUpperCase() + ' ' + jCap(e.prenom)).trim();
+const jActive = () => { const j = J(); return j.list.filter(e => !j.only || e.pres !== false); };
+function jImport(rows){
+  let hi = rows.findIndex(r => r && r.some(c => jNorm(c) === 'nom')); if (hi < 0) throw new Error('Colonne « NOM » introuvable dans le fichier.');
+  const H = rows[hi].map(jNorm), col = f => H.findIndex(f);
+  const cN = col(h => h === 'nom'), cP = col(h => h.startsWith('prenom')), cC = col(h => /comite|departement|ligue/.test(h)), cG = col(h => /grade|dan/.test(h) && !/passage/.test(h));
+  const cPa = col(h => /present/.test(h) && /passage|grade/.test(h));
+  const out = [];
+  rows.slice(hi + 1).forEach((r, i) => {
+    if (!r || !String(r[cN] || '').trim()) return;
+    const g = parseInt(String(cG >= 0 ? r[cG] : '').replace(/\D/g, ''), 10);
+    const pv = cPa >= 0 ? jNorm(r[cPa]) : 'oui';
+    out.push({id:'j' + Date.now().toString(36) + i, nom:String(r[cN]).trim(), prenom:cP >= 0 ? String(r[cP] || '').trim() : '', com:cC >= 0 ? String(r[cC] == null ? '' : r[cC]).trim() : '', dan:isNaN(g) ? null : g, pres:!/^non|^n$|^0$|^absent/.test(pv)});
+  });
+  if (!out.length) throw new Error('Aucun évaluateur trouvé sous la ligne d\'en-tête.');
+  const seen = new Map(), uniq = [], dups = [];
+  out.forEach(e => { const k = jNorm(e.nom + e.prenom).replace(/[^a-z]/g, ''); const o = seen.get(k);
+    if (o){ dups.push(jName(e)); if (o.dan == null && e.dan != null) o.dan = e.dan; if (!o.com && e.com) o.com = e.com; if (o.pres === false && e.pres !== false) o.pres = true; }
+    else { seen.set(k, e); uniq.push(e); } });
+  uniq.dups = dups;
+  return uniq;
+}
+function jDraw(){
+  const j = J(), n = ntab(), act = jActive();
+  let best = null;
+  for (let k = 0; k < 400; k++){ const r = jOnce(j, n, act); if (!best || r.score < best.score) best = r; if (best.score === 0) break; }
+  j.list.forEach(e => { if (!best.tab[e.id]) delete j.lock[e.id]; });
+  j.tab = best.tab; j.pres = best.pres; save(); renderJury();
+  $('#jmsg').textContent = '✓ Tirage fait : ' + act.length + ' évaluateurs sur ' + n + ' tables' + (j.com ? (best.dup ? ' · ' + best.dup + ' doublon(s) de comité inévitable(s)' : ' · aucun doublon de comité') : '') + '.';
+}
+function jOnce(j, n, act){
+  const keep = {};
+  act.forEach(e => { if (j.lock[e.id] && ((j.tab[e.id] >= 1 && j.tab[e.id] <= n) || (j.adm && j.tab[e.id] === JADM))) keep[e.id] = j.tab[e.id]; });
+  const tab = {}, pres = {}, size = Array(n + 1).fill(0), com = Array.from({length:n + 1}, () => ({})), dsum = Array(n + 1).fill(0);
+  const put = (e, t) => { tab[e.id] = t; size[t]++; if (e.com) com[t][e.com] = (com[t][e.com] || 0) + 1; dsum[t] += e.dan || 0; };
+  act.forEach(e => { if (keep[e.id] && keep[e.id] !== JADM) put(e, keep[e.id]); });
+  Object.entries(j.pres).forEach(([t, id]) => { if (keep[id] === +t) pres[t] = id; });
+  const rest = act.filter(e => !keep[e.id]).map(e => [e, Math.random()]).sort((a, b) => ((b[0].dan || 0) - (a[0].dan || 0)) || (a[1] - b[1])).map(x => x[0]);
+  const tables = Array.from({length:n}, (_, i) => i + 1).sort(() => Math.random() - .5);
+  // table administrative : 2 personnes, prises parmi les grades les moins élevés (modifiable ensuite)
+  if (j.adm){
+    act.forEach(e => { if (keep[e.id] === JADM) tab[e.id] = JADM; });
+    let need = JADMN - act.filter(e => keep[e.id] === JADM).length;
+    while (need-- > 0 && rest.length > n){ const low = rest[rest.length - 1].dan || 0, cand = rest.map((e, i) => [e, i]).filter(([e]) => (e.dan || 0) === low); const [e, i] = cand[Math.floor(Math.random() * cand.length)]; rest.splice(i, 1); tab[e.id] = JADM; }
+  }
+  // 1) un président (le plus haut gradé) par table sans président
+  tables.filter(t => !pres[t]).forEach(t => {
+    let k = rest.findIndex(e => !j.com || !e.com || !com[t][e.com]); if (k < 0) k = 0;
+    if (!rest.length) return; const e = rest.splice(k, 1)[0]; put(e, t); pres[t] = e.id;
+  });
+  // 2) les autres : table la moins remplie, sans doublon de comité, niveau équilibré
+  rest.forEach(e => {
+    let best = null, bs = Infinity;
+    tables.forEach(t => { const sc = size[t] * 1000 + (j.com && e.com && com[t][e.com] ? 500 : 0) + dsum[t] + Math.random(); if (sc < bs){ bs = sc; best = t; } });
+    put(e, best);
+  });
+  let dup = 0; for (let t = 1; t <= n; t++) Object.values(com[t]).forEach(c => { if (c > 1) dup += c - 1; });
+  const used = dsum.slice(1).filter((_, i) => size[i + 1]), avg = used.reduce((a, b) => a + b, 0) / (used.length || 1);
+  const spread = used.reduce((a, b) => a + Math.abs(b - avg), 0);
+  return {tab, pres, dup, score:(j.com ? dup * 1000 : 0) + spread};
+}
+function jMove(id, t){
+  const j = J(), old = j.tab[id];
+  if (t) j.tab[id] = t; else { delete j.tab[id]; delete j.lock[id]; }
+  if (old && j.pres[old] === id) delete j.pres[old];
+  if (t && t !== JADM && !j.pres[t]) j.pres[t] = id;
+  save(); renderJury();
+}
+function jChip(e, dupSet, isP){
+  const j = J();
+  return '<div class="jv-e' + (isP ? ' pr' : '') + (dupSet.has(e.id) ? ' dup' : '') + (jSel === e.id ? ' sel' : '') + '" draggable="true" data-jid="' + e.id + '">'
+    + (j.tab[e.id] && j.tab[e.id] !== JADM ? '<button type="button" class="jv-ib' + (isP ? ' on' : '') + '" data-jpres="' + e.id + '" title="Président de table" aria-label="Président de table">' + (isP ? '★' : '☆') + '</button>' : '')
+    + '<span class="jv-n"><b>' + esc(jName(e)) + (isP ? ' <span class="jv-prl">Président</span>' : '') + '</b><small>' + (e.dan ? e.dan + 'e dan' : 'grade ?') + (e.com ? ' · ' + esc(e.com) : '') + (e.pres === false ? ' · absent' : '') + '</small></span>'
+    + (j.tab[e.id] ? '<button type="button" class="jv-ib' + (j.lock[e.id] ? ' on' : '') + '" data-jlock="' + e.id + '" title="Garder à cette table" aria-label="Garder à cette table">' + (j.lock[e.id] ? '📌' : '📍') + '</button>'
+      + '<button type="button" class="jv-ib" data-jout="' + e.id + '" title="Retirer de la table" aria-label="Retirer de la table">✕</button>' : '')
+    + '</div>';
+}
+function renderJury(){
+  if (!$('#juryc')) return;
+  const j = J(), n = ntab(), act = jActive();
+  $('#jonly').checked = !!j.only; $('#jcom').checked = !!j.com; $('#jadm').checked = !!j.adm;
+  Object.keys(j.tab).forEach(id => { if (j.tab[id] > n && !(j.adm && j.tab[id] === JADM)) delete j.tab[id]; });
+  const by = Array.from({length:n + 1}, () => []);
+  j.list.forEach(e => { const t = j.tab[e.id]; if (t && by[t]) by[t].push(e); });
+  let html = '';
+  for (let t = 1; t <= n; t++){
+    const L = by[t].sort((a, b) => (j.pres[t] === a.id ? -1 : j.pres[t] === b.id ? 1 : (b.dan || 0) - (a.dan || 0)));
+    const cc = {}; L.forEach(e => { if (e.com) (cc[e.com] = cc[e.com] || []).push(e.id); });
+    const dup = new Set(); Object.values(cc).forEach(a => { if (a.length > 1) a.forEach(x => dup.add(x)); });
+    const w = [];
+    if (L.length && L.length < 3) w.push('moins de 3 évaluateurs');
+    if (dup.size) w.push('même comité : ' + Object.keys(cc).filter(k => cc[k].length > 1).join(', '));
+    if (L.length && !j.pres[t]) w.push('pas de président');
+    html += '<div class="jv-t' + (w.length ? ' warn' : '') + (jSel ? ' tgt' : '') + '" data-jt="' + t + '"><div class="jv-th">Table ' + t + ' <small>' + L.length + ' évaluateur' + (L.length > 1 ? 's' : '') + '</small>' + (L.length ? '<button type="button" class="jv-tp" data-jtent="' + t + '" title="Imprimer le chevalet de cette table">🪧</button>' : '') + '</div>'
+      + L.map(e => jChip(e, dup, j.pres[t] === e.id)).join('') + (w.length ? '<div class="jv-w">⚠ ' + w.join(' · ') + '</div>' : '') + '</div>';
+  }
+  if (j.adm){
+    const A = j.list.filter(e => j.tab[e.id] === JADM), wa = A.length !== JADMN ? (A.length < JADMN ? 'il manque ' + (JADMN - A.length) + ' personne' + (JADMN - A.length > 1 ? 's' : '') : (A.length - JADMN) + ' personne(s) en trop') : '';
+    html += '<div class="jv-t adm' + (wa ? ' warn' : '') + (jSel ? ' tgt' : '') + '" data-jt="' + JADM + '"><div class="jv-th">Table administrative <small>' + A.length + '/' + JADMN + '</small>' + (A.length ? '<button type="button" class="jv-tp" data-jtent="' + JADM + '" title="Imprimer le chevalet de cette table">🪧</button>' : '') + '</div>'
+      + A.map(e => jChip(e, new Set(), false)).join('') + (wa ? '<div class="jv-w">⚠ ' + wa + '</div>' : '') + '</div>';
+  }
+  $('#jgrid').innerHTML = j.list.length ? html : '';
+  const pool = j.list.filter(e => !j.tab[e.id] && (!j.only || e.pres !== false)), abs = j.only ? j.list.filter(e => e.pres === false && !j.tab[e.id]) : [];
+  $('#jpoolw').innerHTML = !j.list.length ? '' : '<div class="jv-t' + (jSel ? ' tgt' : '') + '" data-jt="0"><div class="jv-th">Non affectés <small>' + pool.length + '</small></div><div class="jv-list">' + pool.map(e => jChip(e, new Set(), false)).join('') + '</div>'
+    + (pool.length ? '' : '<span class="hint">Glissez ici un évaluateur pour le retirer des tables.</span>') + '</div>'
+    + (abs.length ? '<details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Absents au passage de grades (' + abs.length + ') : glissez-en un sur une table pour l\'ajouter</summary><div class="jv-list" style="margin-top:6px">' + abs.map(e => jChip(e, new Set(), false)).join('') + '</div></details>' : '');
+  const sizes = by.slice(1).map(a => a.length).filter(x => x), mn = Math.min(...sizes), mx = Math.max(...sizes);
+  $('#jsum').innerHTML = !j.list.length ? 'Aucune liste importée. Colonnes lues : NOM, PRÉNOM, COMITÉ, GRADE et « Présent sur le passage de grades » (OUI/NON). Les adresses mail ne sont pas reprises.'
+    : '<b>' + act.length + ' évaluateur' + (act.length > 1 ? 's' : '') + '</b>' + (j.only ? ' présents' : '') + ' sur ' + j.list.length + ' · <b>' + n + ' tables</b>'
+      + (sizes.length ? ' · ' + (mn === mx ? mn : mn + ' à ' + mx) + ' par table' : '') + (act.length < n ? ' · <span style="color:var(--bad)">moins d\'évaluateurs que de tables</span>' : '');
+}
+$('#jfile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try{
+    const wb = XLSX.read(await f.arrayBuffer(), {type:'array'}), ws = wb.Sheets[wb.SheetNames[0]];
+    const list = jImport(XLSX.utils.sheet_to_json(ws, {header:1, defval:''}));
+    const j = J(); j.list = list; j.tab = {}; j.pres = {}; j.lock = {}; save(); renderJury();
+    $('#jmsg').textContent = '✓ ' + list.length + ' évaluateurs importés (' + list.filter(x => x.pres !== false).length + ' présents)' + (list.dups.length ? ' · doublon(s) fusionné(s) : ' + list.dups.join(', ') : '') + '. Cliquez sur « Tirer au sort ».';
+  }catch(err){ $('#jmsg').textContent = '⚠ ' + (err.message || err); }
+  e.target.value = '';
+});
+$('#jdraw').addEventListener('click', () => { if (!J().list.length){ $('#jmsg').textContent = '⚠ Importez d\'abord la liste des évaluateurs.'; return; } jDraw(); });
+$('#jonly').addEventListener('change', e => { J().only = e.target.checked; save(); renderJury(); });
+$('#jcom').addEventListener('change', e => { J().com = e.target.checked; save(); renderJury(); });
+$('#jadm').addEventListener('change', e => { const j = J(); j.adm = e.target.checked; if (!j.adm) Object.keys(j.tab).forEach(id => { if (j.tab[id] === JADM){ delete j.tab[id]; delete j.lock[id]; } }); save(); renderJury(); });
+/* Chevalets de table : A4 paysage plié en deux, la moitié haute à l'envers */
+function jTentHTML(only){
+  const j = J(), n = ntab(), pages = [];
+  const sess = [DB.g.date ? cvV('cvdate') : '', (DB.g.lieu || '').trim() || (DB.g.sess || '').trim()].filter(Boolean).join(' · ');
+  const sortT = (t, L) => L.sort((a, b) => (j.pres[t] === a.id ? -1 : j.pres[t] === b.id ? 1 : (b.dan || 0) - (a.dan || 0)));
+  const ts = only ? [only] : Array.from({length:n}, (_, i) => i + 1).concat(j.adm ? [JADM] : []);
+  ts.forEach(t => {
+    const L = sortT(t, j.list.filter(e => j.tab[e.id] === t)); if (!L.length) return;
+    const adm = t === JADM, big = L.length > 5;
+    const half = cls => '<div class="th ' + cls + '"><div class="tnum' + (adm ? ' adm' : '') + '"><span class="tl">Table</span><span class="tn">' + (adm ? 'Admini&shy;strative' : t) + '</span></div><div class="tbody">'
+      + L.map(e => { const p = !adm && j.pres[t] === e.id; return '<div class="tev' + (p ? ' p' : '') + '"' + (big ? ' style="font-size:6mm"' : L.length === 5 ? ' style="font-size:7.2mm"' : '') + '>' + (p ? '<span class="pl">Président</span>' : '') + esc(jName(e)) + (e.dan && !adm ? '<small>' + e.dan + '<sup>e</sup> dan</small>' : '') + '</div>'; }).join('')
+      + '<div class="tsess"><b>Passage de grades</b>' + (sess ? ' · ' + esc(sess) : '') + (adm ? ' · Accueil et administration' : ' · Évaluateurs') + '</div></div></div>';
+    pages.push('<section class="tpg">' + half('top') + half('bot') + '<div class="tfold"><span>pli</span></div></section>');
+  });
+  return pages.join('');
+}
+function jTent(only){
+  const h = jTentHTML(only); if (!h){ $('#jmsg').textContent = '⚠ Faites d\'abord le tirage au sort.'; return; }
+  $('#tentp').innerHTML = h; const H = document.documentElement; H.classList.add('ptent');
+  const off = () => { H.classList.remove('ptent'); window.removeEventListener('afterprint', off); };
+  window.addEventListener('afterprint', off); try{ window.print(); }catch(e){} setTimeout(() => { if (!matchMedia('print').matches) off(); }, 1500);
+}
+$('#jtent').addEventListener('click', () => jTent(0));
+$('#jadd').addEventListener('click', () => { $('#jaddf').hidden = !$('#jaddf').hidden; if (!$('#jaddf').hidden) $('#ja-nom').focus(); });
+$('#ja-no').addEventListener('click', () => { $('#jaddf').hidden = true; });
+$('#ja-ok').addEventListener('click', () => {
+  const nom = $('#ja-nom').value.trim(); if (!nom){ $('#ja-nom').focus(); return; }
+  const g = parseInt($('#ja-dan').value, 10);
+  J().list.push({id:'j' + Date.now().toString(36), nom, prenom:$('#ja-pre').value.trim(), com:$('#ja-com').value.trim(), dan:isNaN(g) ? null : g, pres:true, man:true});
+  ['#ja-nom','#ja-pre','#ja-dan','#ja-com'].forEach(s => $(s).value = ''); $('#jaddf').hidden = true; save(); renderJury();
+  $('#jmsg').textContent = '✓ ' + nom.toUpperCase() + ' ajouté dans « Non affectés » : glissez-le sur une table.';
+});
+let jClearArm = 0;
+$('#jclear').addEventListener('click', e => {
+  if (Date.now() - jClearArm > 4000){ jClearArm = Date.now(); e.target.textContent = 'Confirmer : effacer ?'; setTimeout(() => { e.target.textContent = 'Effacer la liste'; }, 4000); return; }
+  DB.jury = {}; jSel = null; save(); renderJury(); e.target.textContent = 'Effacer la liste'; $('#jmsg').textContent = 'Liste effacée.';
+});
+$('#jprint').addEventListener('click', () => { renderJury(); const H = document.documentElement; H.classList.add('pjury'); const off = () => { H.classList.remove('pjury'); window.removeEventListener('afterprint', off); }; window.addEventListener('afterprint', off); try{ window.print(); }catch(e){} setTimeout(() => { if (!matchMedia('print').matches) off(); }, 1500); });
+$('#jxlsx').addEventListener('click', async () => {
+  const j = J(), n = ntab(), rows = [['Table','Rôle','NOM','Prénom','Grade','Comité']];
+  for (let t = 1; t <= n; t++) j.list.filter(e => j.tab[e.id] === t).sort((a, b) => (j.pres[t] === a.id ? -1 : j.pres[t] === b.id ? 1 : (b.dan || 0) - (a.dan || 0))).forEach(e => rows.push([t, j.pres[t] === e.id ? 'Président' : 'Évaluateur', String(e.nom).toUpperCase(), jCap(e.prenom), e.dan ? e.dan + 'e dan' : '', e.com]));
+  if (j.adm) j.list.filter(e => j.tab[e.id] === JADM).forEach(e => rows.push(['Admin.', 'Administratif', String(e.nom).toUpperCase(), jCap(e.prenom), e.dan ? e.dan + 'e dan' : '', e.com]));
+  const na = j.list.filter(e => !j.tab[e.id] && (!j.only || e.pres !== false)); if (na.length){ rows.push([]); na.forEach(e => rows.push(['—','Non affecté', String(e.nom).toUpperCase(), jCap(e.prenom), e.dan ? e.dan + 'e dan' : '', e.com])); }
+  const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = [{wch:7},{wch:12},{wch:22},{wch:18},{wch:9},{wch:8}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Tables évaluateurs');
+  try{ await saveFile('evaluateurs_tables_' + new Date().toISOString().slice(0,10) + '.xlsx', XLSX.write(wb, {bookType:'xlsx', type:'array'})); $('#jmsg').textContent = '✓ Fichier créé.'; }catch(e){ $('#jmsg').textContent = '⚠ ' + (e.message || e); }
+});
+// clics : président, épingle, retirer, sélection tactile
+$('#juryc').addEventListener('click', e => {
+  const tb = e.target.closest('[data-jtent]'); if (tb){ jTent(+tb.dataset.jtent); return; }
+  const j = J(), b = e.target.closest('[data-jpres],[data-jlock],[data-jout]');
+  if (b){
+    if (b.dataset.jpres){ const id = b.dataset.jpres, t = j.tab[id]; if (t){ j.pres[t] = id; save(); renderJury(); } }
+    else if (b.dataset.jlock){ const id = b.dataset.jlock; if (j.lock[id]) delete j.lock[id]; else j.lock[id] = 1; save(); renderJury(); }
+    else jMove(b.dataset.jout, 0);
+    return;
+  }
+  const chip = e.target.closest('[data-jid]');
+  if (chip){ jSel = jSel === chip.dataset.jid ? null : chip.dataset.jid; renderJury(); return; }
+  const zone = e.target.closest('[data-jt]');
+  if (zone && jSel){ const id = jSel; jSel = null; jMove(id, +zone.dataset.jt); }
+});
+// glisser-déposer
+let jDrag = null;
+$('#juryc').addEventListener('dragstart', e => { const c = e.target.closest('[data-jid]'); if (!c) return; jDrag = c.dataset.jid; c.classList.add('drag'); try{ e.dataTransfer.setData('text/plain', jDrag); e.dataTransfer.effectAllowed = 'move'; }catch(x){} });
+$('#juryc').addEventListener('dragend', () => { jDrag = null; $$('#juryc .over').forEach(x => x.classList.remove('over')); $$('#juryc .drag').forEach(x => x.classList.remove('drag')); });
+$('#juryc').addEventListener('dragover', e => { const z = e.target.closest('[data-jt]'); if (!z || !jDrag) return; e.preventDefault(); $$('#juryc .over').forEach(x => { if (x !== z) x.classList.remove('over'); }); z.classList.add('over'); });
+$('#juryc').addEventListener('dragleave', e => { const z = e.target.closest('[data-jt]'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('over'); });
+$('#juryc').addEventListener('drop', e => { const z = e.target.closest('[data-jt]'); if (!z || !jDrag) return; e.preventDefault(); const id = jDrag; jDrag = null; jSel = null; jMove(id, +z.dataset.jt); });
+
 /* ---------- Convocation des inscrits (mail en Cci) ---------- */
 const CV_JOURS = ['DIMANCHE','LUNDI','MARDI','MERCREDI','JEUDI','VENDREDI','SAMEDI'], CV_MOIS = ['JANVIER','FÉVRIER','MARS','AVRIL','MAI','JUIN','JUILLET','AOÛT','SEPTEMBRE','OCTOBRE','NOVEMBRE','DÉCEMBRE'];
 function cvParse(){ const m = String(DB.g.date || '').match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/); if (!m) return null; const d = new Date(+m[3], +m[2] - 1, +m[1]); return isNaN(d) ? null : d; }
@@ -1834,7 +2127,7 @@ document.addEventListener('click', async e => {
   const a = document.createElement('a'); a.href = full.length <= 1900 ? full : base; a.click();
   $('#cv-st').textContent = (full.length <= 1900 ? 'Mail ouvert' : 'Mail ouvert avec ' + b.length + ' candidats en Cci') + (copied ? ' · message copié : collez-le (Ctrl+V)' : ' · copiez le message ci-dessus');
 });
-function refresh(){ renderConv(); $('#stack').checked = stacked(); $$('[data-pr]').forEach(c => c.checked = DB.g['p'+c.dataset.pr] !== false); $$('[data-one]').forEach(r => r.checked = ['sep','one','big'][+r.dataset.one] === (DB.g.lay || (DB.g.one ? 'one' : 'sep'))); loadCurrent(); rendered = ''; renderSheets(); restore(); calc(); renderList(); autoTab(); renderTableSel(); }
+function refresh(){ renderConv(); renderJury(); $('#stack').checked = stacked(); $$('[data-pr]').forEach(c => c.checked = DB.g['p'+c.dataset.pr] !== false); $$('[data-one]').forEach(r => r.checked = ['sep','one','big'][+r.dataset.one] === (DB.g.lay || (DB.g.one ? 'one' : 'sep'))); loadCurrent(); rendered = ''; renderSheets(); restore(); calc(); renderList(); autoTab(); renderTableSel(); }
 $('#csel').addEventListener('change', e => { if (!e.target.value) return; DB.cur = e.target.value; save(); refresh(); });
 
 /* ===== Import Excel ===== */
@@ -2100,7 +2393,7 @@ document.addEventListener('input', e => {
   if (t.dataset.one){ DB.g.lay = ['sep','one','big'][+t.dataset.one]; DB.g.one = DB.g.lay === 'one'; save(); return; }
   if (t.id === 'cv-body'){ DB.g.cvbody = t.value; DB.g.cvman = 1; save(); $('#cv-man').hidden = false; return; }
   if (t.dataset.g && /^cv/.test(t.dataset.g)){ DB.g[t.dataset.g] = t.value; save(); renderConv(); return; }
-  if (t.dataset.g){ DB.g[t.dataset.g] = t.value; save(); if (t.dataset.g === 'date') renderConv(); if (t.dataset.g === 'ntab') renderTableSel(); if (t.dataset.g === 'ky' || t.dataset.g === 'cumul'){ rendered=''; renderSheets(); restore(); } calc(); if (/^(ntab|h0|du\d|dub)$/.test(t.dataset.g)){ stepStatus(); renderList(); } return; }
+  if (t.dataset.g){ DB.g[t.dataset.g] = t.value; save(); if (t.dataset.g === 'date') renderConv(); if (t.dataset.g === 'ntab') renderJury(); if (t.dataset.g === 'ntab') renderTableSel(); if (t.dataset.g === 'ky' || t.dataset.g === 'cumul'){ rendered=''; renderSheets(); restore(); } calc(); if (/^(ntab|h0|du\d|dub)$/.test(t.dataset.g)){ stepStatus(); renderList(); } return; }
   if (!t.closest('#ident, .sheet')) return;
   if (!cur()){ addManual(); }
   if (t.dataset.kata){ const k = t.dataset.kata; S.katas = (S.katas||[]).filter(x => x !== k); if (t.checked) S.katas.push(k); store(); rendered=''; renderSheets(); restore(); calc(); return; }
@@ -3069,5 +3362,6 @@ renderRelayLink();
 $('#relayip').addEventListener('change', e => { DB.g.relayIp = e.target.value; save(); RELAY.ip = e.target.value; renderRelay(); });
 })();
 </script>
+<div id="tentp" aria-hidden="true"></div>
 </body>
 </html>
