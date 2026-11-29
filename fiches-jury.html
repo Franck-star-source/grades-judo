@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="fj-version" content="20261129.04">
+<meta name="fj-version" content="20261129.05">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fiches jury grades judo</title>
 <meta name="description" content="Fiches d'évaluation jury des grades judo du 1er au 4e dan, règlement FFJDA 2026-2027 : UV1 kata, UV2 technique, UV3 option combinée, import de la liste des inscriptions. Outil créé par Franck Bourasseau.">
@@ -179,6 +179,7 @@ tr.demo td:nth-child(2)::after{content:' · démontrée par le candidat';font:60
 .tfold{position:absolute;left:0;right:0;top:105mm;border-top:.3mm dashed #c7c7bd}
 .tfold span{position:absolute;right:6mm;top:-2.2mm;font:500 2.6mm var(--f-body);color:#b0b0a6;background:#fff;padding:0 1.5mm}
 @media print{
+  html:not(.pjury) #juryc{display:none!important}
   html.ptent body > *:not(#tentp){display:none!important}
   html.ptent #tentp{display:block}
   html.ptent #tentp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -688,14 +689,14 @@ html.pm .wrap{width:190mm;max-width:190mm;margin:0}
       <button class="btn" type="button" id="jdraw">🎲 Tirer au sort</button>
       <button class="btn ghost" type="button" id="jadd">+ Ajouter un évaluateur</button>
       <button class="btn ghost" type="button" id="jprint">🖨 Imprimer la liste</button>
-      <button class="btn ghost" type="button" id="jtent">🪧 Chevalets de table</button>
+      <button class="btn ghost" type="button" id="jtent">🏷️ Chevalets de table</button>
       <button class="btn ghost" type="button" id="jxlsx">📥 Exporter en Excel</button>
       <button class="btn ghost" type="button" id="jclear">Effacer la liste</button>
     </div>
     <div class="jv-opts noprint">
       <label class="jv-chk"><input type="checkbox" id="jonly" checked> Seulement les présents au passage de grades</label>
       <label class="jv-chk"><input type="checkbox" id="jcom" checked> Éviter deux évaluateurs du même comité à une table</label>
-      <label class="jv-chk"><input type="checkbox" id="jadm" checked> Table administrative (2 personnes)</label>
+      <label class="jv-chk"><input type="checkbox" id="jadm" checked> Table administrative :</label><label class="jv-chk"><input type="number" id="jadmn" min="1" max="6" value="2" style="width:56px;font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:7px"> personnes</label>
       <span class="hint">Nombre de tables : réglage « Nombre de tables de jury » ci-dessus.</span>
     </div>
     <div class="jv-addf noprint" id="jaddf" hidden>
@@ -706,7 +707,7 @@ html.pm .wrap{width:190mm;max-width:190mm;margin:0}
     <div class="jv-grid" id="jgrid"></div>
     <div class="jv-pool noprint" id="jpoolw"></div>
     <span class="dlst noprint" id="jmsg" aria-live="polite"></span>
-    <p class="hint noprint">🪧 <b>Chevalets</b> : une page A4 paysage par table, à plier en deux dans la longueur ; le texte se lit des deux côtés.</p>
+    <p class="hint noprint">🏷️ <b>Chevalets</b> : une page A4 paysage par table, à plier en deux dans la longueur ; le texte se lit des deux côtés.</p>
   </section>
 
   <section class="card noprint" data-steps="1" aria-label="Répartir sur les tables">
@@ -1357,7 +1358,7 @@ changeSettings();
         <h3>👥 Pour le jury</h3>
         <div class="ph-btns">
           <button class="btn ghost" type="button" data-phc="jprint">📋 Liste des évaluateurs par table</button>
-          <button class="btn ghost" type="button" data-phc="jtent">🪧 Chevalets de table</button>
+          <button class="btn ghost" type="button" data-phc="jtent">🏷️ Chevalets de table</button>
           <button class="btn ghost" type="button" data-phc="stprint">📊 Bilan statistique</button>
         </div>
         <p class="hint" id="ph-jhint"></p>
@@ -1988,7 +1989,8 @@ function autoTab(){
   if (fu && I.includes(fu)) showTab(fu); else if (!I.includes(curU)) showTab(I[0]);
 }
 /* ---------- Tirage au sort des évaluateurs ---------- */
-const JADM = 100, JADMN = 2;
+const JADM = 100;
+const jAdmN = () => Math.max(1, Math.min(6, +(DB.jury && DB.jury.admN) || 2));
 function J(){ if (!DB.jury || typeof DB.jury !== 'object') DB.jury = {}; const j = DB.jury; j.list = j.list || []; j.tab = j.tab || {}; j.pres = j.pres || {}; j.lock = j.lock || {}; if (j.only == null) j.only = true; if (j.com == null) j.com = true; if (j.adm == null) j.adm = true; return j; }
 let jSel = null;
 const jNorm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -2035,7 +2037,7 @@ function jOnce(j, n, act){
   // table administrative : 2 personnes, prises parmi les grades les moins élevés (modifiable ensuite)
   if (j.adm){
     act.forEach(e => { if (keep[e.id] === JADM) tab[e.id] = JADM; });
-    let need = JADMN - act.filter(e => keep[e.id] === JADM).length;
+    let need = jAdmN() - act.filter(e => keep[e.id] === JADM).length;
     while (need-- > 0 && rest.length > n){ const low = rest[rest.length - 1].dan || 0, cand = rest.map((e, i) => [e, i]).filter(([e]) => (e.dan || 0) === low); const [e, i] = cand[Math.floor(Math.random() * cand.length)]; rest.splice(i, 1); tab[e.id] = JADM; }
   }
   // 1) un président (le plus haut gradé) par table sans président
@@ -2073,7 +2075,7 @@ function jChip(e, dupSet, isP){
 function renderJury(){
   if (!$('#juryc')) return;
   const j = J(), n = ntab(), act = jActive();
-  $('#jonly').checked = !!j.only; $('#jcom').checked = !!j.com; $('#jadm').checked = !!j.adm;
+  $('#jonly').checked = !!j.only; $('#jcom').checked = !!j.com; $('#jadm').checked = !!j.adm; if (document.activeElement !== $('#jadmn')) $('#jadmn').value = jAdmN(); $('#jadmn').disabled = !j.adm;
   Object.keys(j.tab).forEach(id => { if (j.tab[id] > n && !(j.adm && j.tab[id] === JADM)) delete j.tab[id]; });
   const by = Array.from({length:n + 1}, () => []);
   j.list.forEach(e => { const t = j.tab[e.id]; if (t && by[t]) by[t].push(e); });
@@ -2086,12 +2088,12 @@ function renderJury(){
     if (L.length && L.length < 3) w.push('moins de 3 évaluateurs');
     if (dup.size) w.push('même comité : ' + Object.keys(cc).filter(k => cc[k].length > 1).join(', '));
     if (L.length && !j.pres[t]) w.push('pas de président');
-    html += '<div class="jv-t' + (w.length ? ' warn' : '') + (jSel ? ' tgt' : '') + '" data-jt="' + t + '"><div class="jv-th">Table ' + t + ' <small>' + L.length + ' évaluateur' + (L.length > 1 ? 's' : '') + '</small>' + (L.length ? '<button type="button" class="jv-tp" data-jtent="' + t + '" title="Imprimer le chevalet de cette table">🪧</button>' : '') + '</div>'
+    html += '<div class="jv-t' + (w.length ? ' warn' : '') + (jSel ? ' tgt' : '') + '" data-jt="' + t + '"><div class="jv-th">Table ' + t + ' <small>' + L.length + ' évaluateur' + (L.length > 1 ? 's' : '') + '</small>' + (L.length ? '<button type="button" class="jv-tp" data-jtent="' + t + '" title="Imprimer le chevalet de cette table">🏷️</button>' : '') + '</div>'
       + L.map(e => jChip(e, dup, j.pres[t] === e.id)).join('') + (w.length ? '<div class="jv-w">⚠ ' + w.join(' · ') + '</div>' : '') + '</div>';
   }
   if (j.adm){
-    const A = j.list.filter(e => j.tab[e.id] === JADM), wa = A.length !== JADMN ? (A.length < JADMN ? 'il manque ' + (JADMN - A.length) + ' personne' + (JADMN - A.length > 1 ? 's' : '') : (A.length - JADMN) + ' personne(s) en trop') : '';
-    html += '<div class="jv-t adm' + (wa ? ' warn' : '') + (jSel ? ' tgt' : '') + '" data-jt="' + JADM + '"><div class="jv-th">Table administrative <small>' + A.length + '/' + JADMN + '</small>' + (A.length ? '<button type="button" class="jv-tp" data-jtent="' + JADM + '" title="Imprimer le chevalet de cette table">🪧</button>' : '') + '</div>'
+    const A = j.list.filter(e => j.tab[e.id] === JADM), wa = A.length !== jAdmN() ? (A.length < jAdmN() ? 'il manque ' + (jAdmN() - A.length) + ' personne' + (jAdmN() - A.length > 1 ? 's' : '') : (A.length - jAdmN()) + ' personne(s) en trop') : '';
+    html += '<div class="jv-t adm' + (wa ? ' warn' : '') + (jSel ? ' tgt' : '') + '" data-jt="' + JADM + '"><div class="jv-th">Table administrative <small>' + A.length + '/' + jAdmN() + '</small>' + (A.length ? '<button type="button" class="jv-tp" data-jtent="' + JADM + '" title="Imprimer le chevalet de cette table">🏷️</button>' : '') + '</div>'
       + A.map(e => jChip(e, new Set(), false)).join('') + (wa ? '<div class="jv-w">⚠ ' + wa + '</div>' : '') + '</div>';
   }
   $('#jgrid').innerHTML = j.list.length ? html : '';
@@ -2117,6 +2119,7 @@ $('#jfile').addEventListener('change', async e => {
 $('#jdraw').addEventListener('click', () => { if (!J().list.length){ $('#jmsg').textContent = '⚠ Importez d\'abord la liste des évaluateurs.'; return; } jDraw(); });
 $('#jonly').addEventListener('change', e => { J().only = e.target.checked; save(); renderJury(); });
 $('#jcom').addEventListener('change', e => { J().com = e.target.checked; save(); renderJury(); });
+$('#jadmn').addEventListener('change', e => { J().admN = Math.max(1, Math.min(6, +e.target.value || 2)); save(); renderJury(); });
 $('#jadm').addEventListener('change', e => { const j = J(); j.adm = e.target.checked; if (!j.adm) Object.keys(j.tab).forEach(id => { if (j.tab[id] === JADM){ delete j.tab[id]; delete j.lock[id]; } }); save(); renderJury(); });
 /* Chevalets de table : A4 paysage plié en deux, la moitié haute à l'envers */
 function jTentHTML(only){
