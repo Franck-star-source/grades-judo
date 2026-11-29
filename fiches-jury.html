@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="fj-version" content="20261129.03">
+<meta name="fj-version" content="20261129.04">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fiches jury grades judo</title>
 <meta name="description" content="Fiches d'évaluation jury des grades judo du 1er au 4e dan, règlement FFJDA 2026-2027 : UV1 kata, UV2 technique, UV3 option combinée, import de la liste des inscriptions. Outil créé par Franck Bourasseau.">
@@ -2635,7 +2635,8 @@ function plan(){
   for (;;){
     let best = null;
     L.forEach(x => { if (x.k >= x.us.length) return; const t = ((+x.c.table - 1 + (DB.g.rotu ? x.us[x.k] - 1 : x.k)) % n) + 1, g = gOf(x.c), st = Math.max(tFree[t] ?? start, cFree[g] == null ? start : cFree[g] + (gT[g] === t ? 0 : bat));
-      if (!best || st < best.st || (st === best.st && (x.k < best.x.k || (x.k === best.x.k && x.p < best.x.p)))) best = {x, t, st}; });
+      const pr = gT[g] === t ? 0 : 1;
+      if (!best || st < best.st || (st === best.st && (pr < best.pr || (pr === best.pr && (x.k < best.x.k || (x.k === best.x.k && x.p < best.x.p)))))) best = {x, t, st, pr}; });
     if (!best) break;
     const {x, t, st} = best, u = x.us[x.k], d = durOf(u);
     (out[x.c.id] = out[x.c.id] || {})[u] = {t, s:st, e:st + d};
@@ -2676,7 +2677,23 @@ function dispatchAll(){
     }
     g.m.forEach(c => { c.table = String(best); usOf(c).forEach(u => { const t = tOf(best, u); load[t]++; dur[t] += durOf(u); }); }); cnt[best] += g.m.length;
   });
-  DB.g.rotu = 1; DB.ftab = 'all'; save(); refresh();
+  DB.g.rotu = 1;
+  /* amélioration : on déplace chaque couple / candidat tant que cela égalise les fiches par table et avance l'heure de fin */
+  const score = () => { const PL = plan(), per = Array(n + 1).fill(0), fin = Array(n + 1).fill(0);
+    Object.values(PL).forEach(x => Object.values(x).forEach(y => { per[y.t]++; fin[y.t] = Math.max(fin[y.t], y.e); }));
+    const P = per.slice(1), F = fin.slice(1).filter(Boolean);
+    return (Math.max(...P) - Math.min(...P)) * 100000 + Math.max(...F, 0) * 100 + F.reduce((a, x) => a + x, 0) / Math.max(1, F.length); };
+  let cur0 = score(), t0 = Date.now();
+  for (let pass = 0; pass < 4 && Date.now() - t0 < 4000; pass++){
+    let moved = false;
+    G.forEach(g => {
+      const b0 = g.m[0].table; let bb = b0, bsc = cur0;
+      for (let b = 1; b <= n; b++){ if (String(b) === b0) continue; g.m.forEach(c => c.table = String(b)); const sc = score(); if (sc < bsc - 1e-9){ bsc = sc; bb = String(b); } }
+      g.m.forEach(c => c.table = bb); if (bb !== b0){ cur0 = bsc; moved = true; }
+    });
+    if (!moved) break;
+  }
+  DB.ftab = 'all'; save(); refresh();
 }
 /* Bloc « Fiche du candidat » : grade, UV inscrites, règlement et UV à imprimer au même endroit */
 let ficheFor = null, ficheI = '';
@@ -2836,7 +2853,7 @@ function enterPrint(){
   pmHidden = $$('.sheet').map(x => x.hidden);
   $$('.sheet').forEach((x,i) => { x.hidden = false; x.style.zoom = ''; x.classList.toggle('skip', !sel.includes(i+1)); x.style.breakAfter = i+1 === sel[sel.length-1] ? 'auto' : 'page'; });
   H.classList.add('pm');
-  const avail = 279 * 96 / 25.4 - 14;
+  const avail = 268 * 96 / 25.4;
   /* Tableau long imprimé sur deux colonnes (copie temporaire, les saisies cochées sont conservées) */
   const split = (t, keep) => {
     const rows = [...t.tBodies[0].rows].filter(r => getComputedStyle(r).display !== 'none'), half = Math.ceil(rows.length / 2), box = document.createElement('div');
@@ -3053,7 +3070,7 @@ function stepStatus(){
   const PL = plan(), per = {}; let fin = 0; Object.values(PL).forEach(x => Object.values(x).forEach(y => { per[y.t] = (per[y.t]||0) + 1; fin = Math.max(fin, y.e); }));
   const maxU = Math.max(0, ...DB.list.filter(c => c.table).map(c => usOf(c).length));
   const CG = coupleGroups().filter(m => m.length > 1), cOk = CG.filter(m => m.every(x => x.table && x.table === m[0].table)).length;
-  $('#tabsum').textContent = Object.keys(per).length ? 'Fiches (jugements) par table : ' + Object.keys(per).sort((a,b) => a-b).map(t => `T${t} · ${per[t]}`).join(' | ') + ` · fin estimée ${hm(fin)}.` + (CG.length ? ` Couples tori/uke à la même table : ${cOk}/${CG.length}.` : '') + (maxU > ntab() ? ` ⚠ Avec ${ntab()} table${ntab()>1?'s':''}, un candidat inscrit à ${maxU} UV repasserait à la même table : prévoyez au moins ${maxU} tables.` : '') : (n ? 'Pas encore réparti.' : '');
+  $('#tabsum').textContent = Object.keys(per).length ? 'Fiches (jugements) par table : ' + Object.keys(per).sort((a,b) => a-b).map(t => `T${t} · ${per[t]}`).join(' | ') + ` · fin estimée ${hm(fin)}.` + (CG.length ? ` Couples tori/uke à la même table : ${cOk}/${CG.length}.` : '') + (DB.list.some(c => !String(c.nom || '').trim()) ? ` ⚠ ${DB.list.filter(c => !String(c.nom || '').trim()).length} candidat(s) sans nom dans la liste (ligne vide ?) : supprimez-le(s) à l'étape 2.` : '') + (maxU > ntab() ? ` ⚠ Avec ${ntab()} table${ntab()>1?'s':''}, un candidat inscrit à ${maxU} UV repasserait à la même table : prévoyez au moins ${maxU} tables.` : '') : (n ? 'Pas encore réparti.' : '');
   renderPlan(PL);
   /* bandeau du candidat en cours */
   const c = cur(), dd = c ? (DB.data[c.id] || {}) : {};
