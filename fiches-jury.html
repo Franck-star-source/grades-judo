@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="fj-version" content="20261129.01">
+<meta name="fj-version" content="20261129.03">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fiches jury grades judo</title>
 <meta name="description" content="Fiches d'évaluation jury des grades judo du 1er au 4e dan, règlement FFJDA 2026-2027 : UV1 kata, UV2 technique, UV3 option combinée, import de la liste des inscriptions. Outil créé par Franck Bourasseau.">
@@ -190,6 +190,17 @@ tr.demo td:nth-child(2)::after{content:' · démontrée par le candidat';font:60
   html.pjury .jv-e{border:0;border-bottom:1px solid #999;border-radius:0;background:none!important;padding:3px 2px}
   html.pjury .jv-w{display:none}
 }
+/* Centre d'impression */
+.ph-lay{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0 14px}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.ph-box{border:1.5px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--surface);min-width:0}
+.ph-box h3{margin:0;font:700 16px/1.3 var(--f-body);text-transform:none;letter-spacing:0;color:var(--fg)}
+.ph-box .hint{margin:0}
+.ph-box select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:9px;min-width:0;width:100%}
+.ph-btns{display:flex;flex-wrap:wrap;gap:8px}
+.ph-btns .btn{flex:1 1 auto;justify-content:center}
+.ph-chk{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600}
+.ph-box > .btn{align-self:flex-start}
 .linkb{font:inherit;border:0;background:none;color:var(--ai);text-decoration:underline;cursor:pointer;padding:0}
 #cv-body{font:14px/1.45 var(--f-body);min-height:240px}
 .rinfo .e{color:var(--bad);font-weight:600}
@@ -610,7 +621,7 @@ html.pm .wrap{width:190mm;max-width:190mm;margin:0}
       <button type="button" data-step="1"><span class="n">1</span><span class="tx"><b>Préparer</b><small id="st1">importer, régler, répartir</small></span></button>
       <button type="button" data-step="2"><span class="n">2</span><span class="tx"><b>Évaluer</b><small id="st2">remplir les fiches</small></span></button>
       <button type="button" data-step="3"><span class="n">3</span><span class="tx"><b>Résultats</b><small id="st3">fichiers et mails</small></span></button>
-      <button type="button" data-step="4" class="bstep"><span class="n">🖨</span><span class="tx"><b>Fiches vierges</b><small>à imprimer sans candidat</small></span></button>
+      <button type="button" data-step="4" class="bstep"><span class="n">🖨</span><span class="tx"><b>Imprimer</b><small>fiches, listes, chevalets</small></span></button>
       <button type="button" data-step="5" class="bstep"><span class="n">📊</span><span class="tx"><b>Statistiques</b><small>bilan de la session</small></span></button>
       <button type="button" data-step="6" class="bstep"><span class="n">🎲</span><span class="tx"><b>Entraînement</b><small>tirage des techniques</small></span></button>
     </nav>
@@ -1312,6 +1323,51 @@ changeSettings();
 })();
 </script>
 </template>
+  </section>
+
+  <section class="card noprint" id="phub" data-steps="4" aria-label="Centre d'impression">
+    <h2 class="sth"><span class="sn">🖨</span>Centre d'impression</h2>
+    <p class="guide">Choisissez ce que vous voulez imprimer. Dans la fenêtre d'impression : <b>A4</b>, marges par défaut, et cochez <b>« Graphiques d'arrière-plan »</b>.</p>
+    <div class="ph-lay"><span class="lab">Mise en page des fiches</span><div class="pills" id="ph-lay"><button type="button" data-v="sep">📄 1 page par UV</button><button type="button" data-v="big">🔠 Gros caractères</button></div><span class="hint" id="ph-sum"></span></div>
+
+    <div class="ph-grid">
+      <div class="ph-box">
+        <h3>👤 Un candidat</h3>
+        <select id="ph-cand" aria-label="Candidat"></select>
+        <div class="pills" id="ph-cuv"></div>
+        <label class="ph-chk"><input type="checkbox" id="ph-one"> 3 UV sur une seule page (paysage)</label>
+        <button class="btn" type="button" id="ph-cgo" disabled>🖨 Imprimer ses fiches</button>
+      </div>
+      <div class="ph-box">
+        <h3>📚 Toutes les fiches d'une UV</h3>
+        <p class="hint">Une fiche par candidat qui passe l'UV, par table puis heure de passage.</p>
+        <div class="ph-btns" id="ph-uv"></div>
+      </div>
+      <div class="ph-box">
+        <h3>🗂 La pile d'une table</h3>
+        <p class="hint">Toutes les fiches de la table, dans l'ordre de passage avec l'heure.</p>
+        <div class="ph-btns" id="ph-tab"></div>
+      </div>
+      <div class="ph-box">
+        <h3>🧾 Toute la session</h3>
+        <p class="hint">Toutes les fiches de tous les candidats, table par table.</p>
+        <div class="ph-btns"><button class="btn" type="button" id="ph-all" disabled>🖨 Tout imprimer</button></div>
+      </div>
+      <div class="ph-box">
+        <h3>👥 Pour le jury</h3>
+        <div class="ph-btns">
+          <button class="btn ghost" type="button" data-phc="jprint">📋 Liste des évaluateurs par table</button>
+          <button class="btn ghost" type="button" data-phc="jtent">🪧 Chevalets de table</button>
+          <button class="btn ghost" type="button" data-phc="stprint">📊 Bilan statistique</button>
+        </div>
+        <p class="hint" id="ph-jhint"></p>
+      </div>
+      <div class="ph-box">
+        <h3>📝 Fiches vierges</h3>
+        <p class="hint">Sans nom de candidat, à remplir à la main.</p>
+        <div class="ph-btns"><button class="btn ghost" type="button" id="ph-blank">⬇ Préparer des fiches vierges</button></div>
+      </div>
+    </div>
   </section>
 
   <section class="card noprint blankc" data-steps="4" aria-label="Fiches vierges">
@@ -2208,7 +2264,7 @@ document.addEventListener('click', async e => {
   const a = document.createElement('a'); a.href = full.length <= 1900 ? full : base; a.click();
   $('#cv-st').textContent = (full.length <= 1900 ? 'Mail ouvert' : 'Mail ouvert avec ' + b.length + ' candidats en Cci') + (copied ? ' · message copié : collez-le (Ctrl+V)' : ' · copiez le message ci-dessus');
 });
-function refresh(){ renderUvPrint(); renderConv(); renderJury(); $('#stack').checked = stacked(); $$('[data-pr]').forEach(c => c.checked = DB.g['p'+c.dataset.pr] !== false); $$('[data-one]').forEach(r => r.checked = ['sep','one','big'][+r.dataset.one] === (DB.g.lay || (DB.g.one ? 'one' : 'sep'))); loadCurrent(); rendered = ''; renderSheets(); restore(); calc(); renderList(); autoTab(); renderTableSel(); }
+function refresh(){ renderUvPrint(); renderHub(); renderConv(); renderJury(); $('#stack').checked = stacked(); $$('[data-pr]').forEach(c => c.checked = DB.g['p'+c.dataset.pr] !== false); $$('[data-one]').forEach(r => r.checked = ['sep','one','big'][+r.dataset.one] === (DB.g.lay || (DB.g.one ? 'one' : 'sep'))); loadCurrent(); rendered = ''; renderSheets(); restore(); calc(); renderList(); autoTab(); renderTableSel(); }
 $('#csel').addEventListener('change', e => { if (!e.target.value) return; DB.cur = e.target.value; save(); refresh(); });
 
 /* ===== Import Excel ===== */
@@ -2571,16 +2627,19 @@ const h0 = () => { const m = String(DB.g.h0 || '09:00').match(/(\d{1,2})\D?(\d{2
 function plan(){
   const n = ntab(), groups = {}, out = {}, bat = Math.max(0, DB.g.dub === '' || DB.g.dub == null ? 5 : +DB.g.dub || 0), start = h0();
   DB.list.forEach(c => { if (+c.table >= 1) (groups[+c.table] = groups[+c.table] || []).push(c); });
-  const L = []; Object.keys(groups).sort((a,b) => a-b).forEach(t => groups[t].sort((a,b) => tabKey(a).localeCompare(tabKey(b), 'fr')).forEach((c,p) => L.push({c, p, us:usOf(c), k:0})));
+  const gk = {}, gid = {}; if (DB.g.rotu) coupleGroups().forEach(m => { const k = m.map(tabKey).sort()[0]; m.forEach(c => { gk[c.id] = k + '#' + tabKey(c); gid[c.id] = m[0].id; }); });
+  const gOf = c => gid[c.id] || c.id, gT = {};
+  const key = c => gk[c.id] || tabKey(c);
+  const L = []; Object.keys(groups).sort((a,b) => a-b).forEach(t => groups[t].sort((a,b) => key(a).localeCompare(key(b), 'fr')).forEach((c,p) => L.push({c, p, us:usOf(c), k:0})));
   const tFree = {}, cFree = {};
   for (;;){
     let best = null;
-    L.forEach(x => { if (x.k >= x.us.length) return; const t = ((+x.c.table - 1 + x.k) % n) + 1, st = Math.max(tFree[t] ?? start, cFree[x.c.id] ?? start);
+    L.forEach(x => { if (x.k >= x.us.length) return; const t = ((+x.c.table - 1 + (DB.g.rotu ? x.us[x.k] - 1 : x.k)) % n) + 1, g = gOf(x.c), st = Math.max(tFree[t] ?? start, cFree[g] == null ? start : cFree[g] + (gT[g] === t ? 0 : bat));
       if (!best || st < best.st || (st === best.st && (x.k < best.x.k || (x.k === best.x.k && x.p < best.x.p)))) best = {x, t, st}; });
     if (!best) break;
     const {x, t, st} = best, u = x.us[x.k], d = durOf(u);
     (out[x.c.id] = out[x.c.id] || {})[u] = {t, s:st, e:st + d};
-    tFree[t] = st + d; cFree[x.c.id] = st + d + bat; x.k++;
+    tFree[t] = st + d; cFree[gOf(x.c)] = st + d; gT[gOf(x.c)] = t; x.k++;
   }
   /* rang de passage à chaque table */
   const byT = {}; Object.entries(out).forEach(([id, x]) => Object.values(x).forEach(y => (byT[y.t] = byT[y.t] || []).push(y)));
@@ -2589,11 +2648,35 @@ function plan(){
 }
 const tabsOf = (c, P) => { const x = (P || plan())[c.id]; return x ? usOf(c).filter(u => x[u]).map(u => `UV${u} T${x[u].t} ${hm(x[u].s)}`).join(' · ') : ''; };
 function leastTable(){ const n = ntab(), load = Array(n).fill(0); DB.list.forEach(c => { if (+c.table >= 1 && +c.table <= n) load[c.table-1]++; }); return String(load.indexOf(Math.min(...load)) + 1); }
+/* Couples tori / uke : deux candidats dont l'un est l'uke de l'autre passent ensemble, à la même table */
+const cpNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]+/g, ' ').trim();
+function coupleGroups(){
+  const idx = new Map(), par = {};
+  DB.list.forEach(c => { par[c.id] = c.id; const a = cpNorm(c.nom), b = cpNorm(c.prenom); idx.set(a + ' ' + b, c.id); idx.set(b + ' ' + a, c.id); });
+  const find = x => par[x] === x ? x : (par[x] = find(par[x]));
+  DB.list.forEach(c => {
+    const ukes = new Set([c.uke, (DB.data[c.id] || {}).uke].concat(Object.values(c.uvs || {}).map(v => v && v.uke)).filter(Boolean).map(cpNorm));
+    ukes.forEach(u => { const o = idx.get(u); if (o && o !== c.id) par[find(o)] = find(c.id); });
+  });
+  const g = {}; DB.list.forEach(c => (g[find(c.id)] = g[find(c.id)] || []).push(c));
+  return Object.values(g);
+}
 function dispatchAll(){
-  const n = ntab();
-  const L = DB.list.slice().sort((a,b) => tabKey(a).localeCompare(tabKey(b), 'fr')), N = L.length;
-  L.forEach((c,i) => c.table = String(Math.floor(i * Math.min(n, N) / N) + 1));
-  DB.ftab = 'all'; save(); refresh();
+  const n = ntab(), load = Array(n + 1).fill(0), dur = Array(n + 1).fill(0), cnt = Array(n + 1).fill(0);
+  const tOf = (b, u) => ((b - 1 + (u - 1)) % n) + 1;
+  /* équilibrage : chaque couple (ou candidat seul) va à la table de départ qui laisse le moins de fiches à la table la plus chargée */
+  const G = coupleGroups().map(m => ({m, us:m.flatMap(c => usOf(c)), w:m.reduce((a, c) => a + usOf(c).reduce((x, u) => x + durOf(u), 0), 0)}))
+    .sort((a, b) => (b.us.length - a.us.length) || (b.w - a.w) || tabKey(a.m[0]).localeCompare(tabKey(b.m[0]), 'fr'));
+  G.forEach(g => {
+    let best = 1, bs = null;
+    for (let b = 1; b <= n; b++){
+      const L2 = load.slice(), D2 = dur.slice(); g.m.forEach(c => usOf(c).forEach(u => { const t = tOf(b, u); L2[t]++; D2[t] += durOf(u); }));
+      const sc = [Math.max(...L2.slice(1)), Math.max(...D2.slice(1)), cnt[b], L2.slice(1).reduce((a, x) => a + x * x, 0)];
+      if (!bs || sc[0] < bs[0] || (sc[0] === bs[0] && (sc[1] < bs[1] || (sc[1] === bs[1] && (sc[3] < bs[3] || (sc[3] === bs[3] && sc[2] < bs[2])))))){ bs = sc; best = b; }
+    }
+    g.m.forEach(c => { c.table = String(best); usOf(c).forEach(u => { const t = tOf(best, u); load[t]++; dur[t] += durOf(u); }); }); cnt[best] += g.m.length;
+  });
+  DB.g.rotu = 1; DB.ftab = 'all'; save(); refresh();
 }
 /* Bloc « Fiche du candidat » : grade, UV inscrites, règlement et UV à imprimer au même endroit */
 let ficheFor = null, ficheI = '';
@@ -2663,7 +2746,9 @@ function renderTableSel(){
   const mw = $('#mailw'), showM = !!c && (!c.mail || !!c.mailm);
   mw.hidden = !showM; if (showM && document.activeElement !== $('#i-mail')) $('#i-mail').value = c.mail || '';
 }
-$('#i-table').addEventListener('change', e => { const c = cur(); if (!c) return; c.table = e.target.value; save(); renderList(); renderTableSel(); calc(); });
+$('#i-table').addEventListener('change', e => { const c = cur(); if (!c) return; c.table = e.target.value;
+  const g = coupleGroups().find(m => m.includes(c)); if (g && g.length > 1){ g.forEach(x => x.table = c.table); toast('Son partenaire (' + g.filter(x => x !== c).map(x => x.nom + ' ' + x.prenom).join(', ') + ') passe aussi à la table ' + c.table + '.', 'ok', 4000); }
+  save(); renderList(); renderTableSel(); calc(); });
 $('#dispatch').addEventListener('click', () => { if (DB.list.some(c => c.table)) $('#dconf').hidden = false; else dispatchAll(); });
 $('#dno').addEventListener('click', () => { $('#dconf').hidden = true; });
 $('#dyes').addEventListener('click', () => { $('#dconf').hidden = true; dispatchAll(); });
@@ -2967,7 +3052,8 @@ function stepStatus(){
   /* résumé des tables */
   const PL = plan(), per = {}; let fin = 0; Object.values(PL).forEach(x => Object.values(x).forEach(y => { per[y.t] = (per[y.t]||0) + 1; fin = Math.max(fin, y.e); }));
   const maxU = Math.max(0, ...DB.list.filter(c => c.table).map(c => usOf(c).length));
-  $('#tabsum').textContent = Object.keys(per).length ? 'Passages par table : ' + Object.keys(per).sort((a,b) => a-b).map(t => `T${t} · ${per[t]}`).join(' | ') + ` · fin estimée ${hm(fin)}.` + (maxU > ntab() ? ` ⚠ Avec ${ntab()} table${ntab()>1?'s':''}, un candidat inscrit à ${maxU} UV repasserait à la même table : prévoyez au moins ${maxU} tables.` : '') : (n ? 'Pas encore réparti.' : '');
+  const CG = coupleGroups().filter(m => m.length > 1), cOk = CG.filter(m => m.every(x => x.table && x.table === m[0].table)).length;
+  $('#tabsum').textContent = Object.keys(per).length ? 'Fiches (jugements) par table : ' + Object.keys(per).sort((a,b) => a-b).map(t => `T${t} · ${per[t]}`).join(' | ') + ` · fin estimée ${hm(fin)}.` + (CG.length ? ` Couples tori/uke à la même table : ${cOk}/${CG.length}.` : '') + (maxU > ntab() ? ` ⚠ Avec ${ntab()} table${ntab()>1?'s':''}, un candidat inscrit à ${maxU} UV repasserait à la même table : prévoyez au moins ${maxU} tables.` : '') : (n ? 'Pas encore réparti.' : '');
   renderPlan(PL);
   /* bandeau du candidat en cours */
   const c = cur(), dd = c ? (DB.data[c.id] || {}) : {};
@@ -3132,6 +3218,57 @@ $('#bprint').addEventListener('click', () => {
 });
 renderBlank();
 /* Impression des fiches d'une table : une fiche par UV, dans l'ordre de passage (heure et n° en tête) */
+function renderHub(){
+  if (!$('#phub')) return;
+  const PL = plan(), lay = DB.g.lay === 'big' ? 'big' : 'sep';
+  $$('#ph-lay button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === lay)));
+  const L = DB.list.slice().sort((a, b) => ((a.nom || '') + (a.prenom || '')).localeCompare((b.nom || '') + (b.prenom || ''), 'fr'));
+  const sel = $('#ph-cand'), keep = sel.value || DB.cur || '';
+  sel.innerHTML = L.length ? '<option value="">Choisir un candidat…</option>' + L.map(c => '<option value="' + c.id + '">' + esc(String(c.nom || '').toUpperCase() + ' ' + (c.prenom || '')) + ' · ' + ((DB.data[c.id] || {}).dan || c.dan || 1) + 'e dan · UV' + usOf(c).join('+') + '</option>').join('') : '<option value="">Importez d\'abord la liste</option>';
+  if (L.some(c => c.id === keep)) sel.value = keep;
+  phCand();
+  const n = [1,2,3].map(u => DB.list.filter(c => usOf(c).includes(u)).length);
+  $('#ph-uv').innerHTML = DB.list.length ? [1,2,3].map((u, i) => '<button class="btn' + (n[i] ? '' : ' ghost') + '" type="button" data-uvprint="' + u + '"' + (n[i] ? '' : ' disabled') + '>🖨 UV' + u + ' · ' + n[i] + ' fiche' + (n[i] > 1 ? 's' : '') + '</button>').join('') : '<span class="hint">Importez d\'abord la liste des candidats.</span>';
+  const byT = {}; Object.values(PL).forEach(x => Object.values(x).forEach(y => (byT[y.t] = byT[y.t] || []).push(y)));
+  const ts = Object.keys(byT).map(Number).sort((a, b) => a - b);
+  $('#ph-tab').innerHTML = ts.length ? ts.map(t => { const a = byT[t].sort((p, q) => p.s - q.s); return '<button class="btn" type="button" data-tprint="' + t + '">Table ' + t + ' · ' + a.length + ' <small>dès ' + hm(a[0].s) + '</small></button>'; }).join('')
+    : '<span class="hint">Faites d\'abord la répartition : étape 1, « 🗂 Répartir sur les tables ».</span>';
+  const tot = DB.list.reduce((a, c) => a + usOf(c).length, 0);
+  $('#ph-all').disabled = !tot; $('#ph-all').textContent = '🖨 Tout imprimer · ' + tot + ' fiche' + (tot > 1 ? 's' : '');
+  const J0 = DB.jury && DB.jury.tab && Object.keys(DB.jury.tab).length;
+  $$('[data-phc="jprint"],[data-phc="jtent"]').forEach(b => b.disabled = !J0);
+  $('#ph-jhint').textContent = J0 ? '' : 'Liste et chevalets : faites d\'abord le tirage au sort des évaluateurs (étape 1).';
+  $('#ph-sum').textContent = DB.list.length ? DB.list.length + ' candidats · ' + tot + ' fiches au total' : '';
+}
+function phCand(){
+  const id = $('#ph-cand').value, c = DB.list.find(x => x.id === id), box = $('#ph-cuv');
+  $('#ph-cgo').disabled = !c;
+  if (!c){ box.innerHTML = ''; return; }
+  if (box.dataset.for !== id){ box.dataset.for = id; box.innerHTML = usOf(c).map(u => '<button type="button" data-v="' + u + '" aria-pressed="true">UV' + u + '</button>').join(''); }
+}
+$('#ph-cand').addEventListener('change', phCand);
+$('#ph-cuv').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); $('#ph-cgo').disabled = !$$('#ph-cuv [aria-pressed="true"]').length; });
+$('#ph-lay').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; DB.g.lay = b.dataset.v; DB.g.one = false; save(); renderHub(); });
+$('#ph-cgo').addEventListener('click', () => {
+  const c = DB.list.find(x => x.id === $('#ph-cand').value); if (!c) return;
+  const us = $$('#ph-cuv [aria-pressed="true"]').map(b => +b.dataset.v); if (!us.length) return;
+  if ($('#ph-one').checked && us.length > 1){
+    DB.cur = c.id; save(); refresh(); [1,2,3].forEach(u => DB.g['p'+u] = us.includes(u)); const lay0 = DB.g.lay; DB.g.one = true; DB.g.lay = 'one';
+    enterPrint(); try{ window.print(); }catch(err){}
+    const back = () => { DB.g.one = false; DB.g.lay = lay0 === 'one' ? 'sep' : lay0; save(); };
+    if (matchMedia('print').matches) window.addEventListener('afterprint', back, {once:true}); else setTimeout(() => { exitPrint(); back(); }, 300);
+    return;
+  }
+  const PL = plan(); printItems(us.map(u => ({c, u, y:(PL[c.id] || {})[u]})));
+});
+$('#ph-all').addEventListener('click', () => {
+  const PL = plan(), items = [];
+  DB.list.forEach(c => usOf(c).forEach(u => items.push({c, u, y:(PL[c.id] || {})[u]})));
+  items.sort((a, b) => (a.y && b.y) ? (a.y.t - b.y.t) || (a.y.s - b.y.s) : a.y ? -1 : b.y ? 1 : tabKey(a.c).localeCompare(tabKey(b.c), 'fr') || a.u - b.u);
+  printItems(items);
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-phc]'); if (!b) return; const t = $('#' + b.dataset.phc); if (t) t.click(); });
+$('#ph-blank').addEventListener('click', () => { const bc = $('.blankc'); if (bc) bc.scrollIntoView({behavior:'smooth', block:'start'}); });
 function renderUvPrint(){
   const b = $('#uvprintb'); if (!b) return;
   const n = [1,2,3].map(u => DB.list.filter(c => usOf(c).includes(u)).length);
@@ -3168,7 +3305,7 @@ function printItems(items){
     /* fiche imprimée : retenue pour les absents par défaut */
     const bd = backup.data[c.id] || (backup.data[c.id] = DB.data[c.id]); bd.pr = Object.assign({}, bd.pr); bd.pr[u] = 1;
   });
-  backup.cur = cur0; window.__bBackup = JSON.stringify(backup); window.__bStep = 1;
+  backup.cur = cur0; window.__bBackup = JSON.stringify(backup); window.__bStep = DB.step || 1;
   const wrapB = document.createElement('div'); wrapB.className = 'bpwrap'; pages.forEach(pg => wrapB.appendChild(pg)); $('.wrap').appendChild(wrapB);
   const H = document.documentElement; H.classList.add('pm','bmode'); if (lay === 'big') H.classList.add('big');
   bActive = true;
