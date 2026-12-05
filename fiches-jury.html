@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="fj-version" content="20261129.06">
+<meta name="fj-version" content="20261205.02">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fiches jury grades judo</title>
 <meta name="description" content="Fiches d'évaluation jury des grades judo du 1er au 4e dan, règlement FFJDA 2026-2027 : UV1 kata, UV2 technique, UV3 option combinée, import de la liste des inscriptions. Outil créé par Franck Bourasseau.">
@@ -149,6 +149,13 @@ tr.demo td:nth-child(2)::after{content:' · démontrée par le candidat';font:60
 .jv-n{flex:1;min-width:0;line-height:1.2}
 .jv-n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .jv-prl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ai);margin-left:4px}
+.jv-edl{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.jv-edl::after{content:" ✎"}
+.jv-ed{cursor:default;flex-direction:column;align-items:stretch;border-color:var(--ai)}
+.jv-edr{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.jv-edr label{display:flex;gap:4px;align-items:center;font-size:12px;font-weight:600}
+.jv-edr input{font:inherit;width:64px;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.jv-edp{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:600;margin-top:6px}
 .jv-n small{color:var(--muted);font-size:12px}
 .jv-ib{appearance:none;border:0;background:none;cursor:pointer;font-size:15px;padding:2px 3px;line-height:1;color:var(--muted);border-radius:6px}
 .jv-ib.on{color:var(--ai)}
@@ -159,6 +166,23 @@ tr.demo td:nth-child(2)::after{content:' · démontrée par le candidat';font:60
 .jv-pool .jv-t{min-height:60px;border-style:dashed}
 .jv-pool .jv-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
 #tentp{display:none}
+#emargp{display:none}
+.em{font-family:var(--f-body);color:#111;background:#fff}
+.em h1{font:800 20px/1.2 var(--f-display);margin:0 0 2px}
+.em .emsub{font-size:12px;color:#444;margin:0 0 8px}
+.em table{width:100%;border-collapse:collapse;font-size:12px}
+.em thead{display:table-header-group}
+.em th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1.5px solid #000;padding:4px 5px}
+.em td{border-bottom:.5px solid #888;padding:0 5px;height:9.2mm;vertical-align:middle}
+.em tr{break-inside:avoid}
+.em td.n{width:7mm;color:#666;text-align:right}
+.em td.nm{font-weight:700;white-space:nowrap}
+.em td.t{width:16mm;text-align:center;font-weight:700}
+.em td.ck{width:12mm;text-align:center}
+.em td.ck span{display:inline-block;width:4.2mm;height:4.2mm;border:1.2px solid #000;border-radius:1px}
+.em td.sg{width:48mm;border-left:.5px solid #bbb}
+.em tr.abs td{color:#777}
+.em .emfoot{margin-top:6mm;font-size:11px;color:#444;display:flex;justify-content:space-between}
 .tpg{width:297mm;height:210mm;position:relative;overflow:hidden;page:tent;break-after:page;background:#fff;color:#14182a;font-family:var(--f-body)}
 .tpg:last-child{break-after:auto}
 .th{position:absolute;left:0;right:0;height:105mm;display:grid;grid-template-columns:96mm 1fr;overflow:hidden}
@@ -179,6 +203,8 @@ tr.demo td:nth-child(2)::after{content:' · démontrée par le candidat';font:60
 .tfold{position:absolute;left:0;right:0;top:105mm;border-top:.3mm dashed #c7c7bd}
 .tfold span{position:absolute;right:6mm;top:-2.2mm;font:500 2.6mm var(--f-body);color:#b0b0a6;background:#fff;padding:0 1.5mm}
 @media print{
+  html.pemarg body > *:not(#emargp){display:none!important}
+  html.pemarg #emargp{display:block}
   html:not(.pjury) #juryc{display:none!important}
   html.ptent body > *:not(#tentp){display:none!important}
   html.ptent #tentp{display:block}
@@ -615,7 +641,7 @@ html.pm .wrap{width:190mm;max-width:190mm;margin:0}
 <div class="wrap">
   <header class="hero noprint">
     <div>
-      <span class="eyebrow">FFJDA · Règlement 2026-2027 · CORG Île-de-France · <span id="fjv">version 20261129.06</span></span>
+      <span class="eyebrow">FFJDA · Règlement 2026-2027 · CORG Île-de-France · <span id="fjv">version 20261205.02</span></span>
       <h1>Fiches jury · grades judo 1er au 4e dan</h1>
     </div>
     <nav class="steps" aria-label="Étapes">
@@ -689,6 +715,7 @@ html.pm .wrap{width:190mm;max-width:190mm;margin:0}
       <button class="btn" type="button" id="jdraw">🎲 Tirer au sort</button>
       <button class="btn ghost" type="button" id="jadd">+ Ajouter un évaluateur</button>
       <button class="btn ghost" type="button" id="jprint">🖨 Imprimer la liste</button>
+      <button class="btn ghost" type="button" id="jemarg">✍ Liste de présence</button>
       <button class="btn ghost" type="button" id="jtent">🏷️ Chevalets de table</button>
       <button class="btn ghost" type="button" id="jxlsx">📥 Exporter en Excel</button>
       <button class="btn ghost" type="button" id="jclear">Effacer la liste</button>
@@ -1357,6 +1384,7 @@ changeSettings();
       <div class="ph-box">
         <h3>👥 Pour le jury</h3>
         <div class="ph-btns">
+          <button class="btn ghost" type="button" data-phc="jemarg">✍ Liste de présence des évaluateurs</button>
           <button class="btn ghost" type="button" data-phc="jprint">📋 Liste des évaluateurs par table</button>
           <button class="btn ghost" type="button" data-phc="jtent">🏷️ Chevalets de table</button>
           <button class="btn ghost" type="button" data-phc="stprint">📊 Bilan statistique</button>
@@ -1992,7 +2020,7 @@ function autoTab(){
 const JADM = 100;
 const jAdmN = () => Math.max(1, Math.min(6, +(DB.jury && DB.jury.admN) || 2));
 function J(){ if (!DB.jury || typeof DB.jury !== 'object') DB.jury = {}; const j = DB.jury; j.list = j.list || []; j.tab = j.tab || {}; j.pres = j.pres || {}; j.lock = j.lock || {}; if (j.only == null) j.only = true; if (j.com == null) j.com = true; if (j.adm == null) j.adm = true; return j; }
-let jSel = null;
+let jSel = null, jEdit = null;
 const jNorm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const jCap = s => String(s || '').trim().toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 const jName = e => (String(e.nom || '').toUpperCase() + ' ' + jCap(e.prenom)).trim();
@@ -2056,6 +2084,14 @@ function jOnce(j, n, act){
   const spread = used.reduce((a, b) => a + Math.abs(b - avg), 0);
   return {tab, pres, dup, score:(j.com ? dup * 1000 : 0) + spread};
 }
+function jEdSave(id){
+  const j = J(), e = j.list.find(x => x.id === id); if (!e) return;
+  const g = parseInt($('#je-dan').value, 10); e.dan = isNaN(g) ? null : Math.max(1, Math.min(10, g));
+  e.com = $('#je-com').value.trim(); e.pres = $('#je-pres').checked;
+  if (!e.pres && j.tab[id]){ const t = j.tab[id]; delete j.tab[id]; delete j.lock[id]; if (j.pres[t] === id) delete j.pres[t]; }
+  jEdit = null; save(); renderJury(); $('#jmsg').textContent = '✓ ' + jName(e) + ' : ' + (e.dan ? e.dan + 'e dan' : 'grade ?') + (e.com ? ' · ' + e.com : '') + (e.pres ? '' : ' · absent') + '.';
+}
+document.addEventListener('keydown', e => { if (!jEdit || !e.target.closest('[data-jedf]')) return; if (e.key === 'Enter'){ e.preventDefault(); jEdSave(jEdit); } else if (e.key === 'Escape'){ jEdit = null; renderJury(); } });
 function jMove(id, t){
   const j = J(), old = j.tab[id];
   if (t) j.tab[id] = t; else { delete j.tab[id]; delete j.lock[id]; }
@@ -2065,9 +2101,13 @@ function jMove(id, t){
 }
 function jChip(e, dupSet, isP){
   const j = J();
+  if (jEdit === e.id) return '<div class="jv-e jv-ed" data-jedf="' + e.id + '"><span class="jv-n"><b>' + esc(jName(e)) + '</b>'
+    + '<span class="jv-edr"><label>Grade <input type="number" min="1" max="10" id="je-dan" value="' + (e.dan || '') + '"></label><label>Comité <input type="text" id="je-com" value="' + esc(e.com || '') + '"></label></span>'
+    + '<label class="jv-edp"><input type="checkbox" id="je-pres"' + (e.pres !== false ? ' checked' : '') + '> Présent au passage de grades</label>'
+    + '<span class="jv-edr"><button type="button" class="btn sm" data-jedok="' + e.id + '">OK</button><button type="button" class="btn sm ghost" data-jedno="1">Annuler</button></span></span></div>';
   return '<div class="jv-e' + (isP ? ' pr' : '') + (dupSet.has(e.id) ? ' dup' : '') + (jSel === e.id ? ' sel' : '') + '" draggable="true" data-jid="' + e.id + '">'
     + (j.tab[e.id] && j.tab[e.id] !== JADM ? '<button type="button" class="jv-ib' + (isP ? ' on' : '') + '" data-jpres="' + e.id + '" title="Président de table" aria-label="Président de table">' + (isP ? '★' : '☆') + '</button>' : '')
-    + '<span class="jv-n"><b>' + esc(jName(e)) + (isP ? ' <span class="jv-prl">Président</span>' : '') + '</b><small>' + (e.dan ? e.dan + 'e dan' : 'grade ?') + (e.com ? ' · ' + esc(e.com) : '') + (e.pres === false ? ' · absent' : '') + '</small></span>'
+    + '<span class="jv-n"><b>' + esc(jName(e)) + (isP ? ' <span class="jv-prl">Président</span>' : '') + '</b><small class="jv-edl" data-jedit="' + e.id + '" title="Modifier le grade, le comité, la présence">' + (e.dan ? e.dan + 'e dan' : 'grade ?') + (e.com ? ' · ' + esc(e.com) : '') + (e.pres === false ? ' · absent' : '') + '</small></span>'
     + (j.tab[e.id] ? '<button type="button" class="jv-ib' + (j.lock[e.id] ? ' on' : '') + '" data-jlock="' + e.id + '" title="Garder à cette table" aria-label="Garder à cette table">' + (j.lock[e.id] ? '📌' : '📍') + '</button>'
       + '<button type="button" class="jv-ib" data-jout="' + e.id + '" title="Retirer de la table" aria-label="Retirer de la table">✕</button>' : '')
     + '</div>';
@@ -2144,6 +2184,27 @@ function jTent(only){
   window.addEventListener('afterprint', off); try{ window.print(); }catch(e){} setTimeout(() => { if (!matchMedia('print').matches) off(); }, 1500);
 }
 $('#jtent').addEventListener('click', () => jTent(0));
+/* Liste de présence (émargement) des évaluateurs */
+function jEmargHTML(){
+  const j = J(); if (!j.list.length) return '';
+  const tabOf = e => j.tab[e.id] === JADM ? 'Admin.' : (j.tab[e.id] || '');
+  const L = j.list.slice().sort((a, b) => jName(a).localeCompare(jName(b), 'fr'));
+  const pres = L.filter(e => e.pres !== false || j.tab[e.id]);
+  const sess = [DB.g.date ? cvV('cvdate') : '', (DB.g.lieu || '').trim()].filter(Boolean).join(' · ');
+  const row = (e, i, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="n">' + i + '</td><td class="nm">' + esc(String(e.nom || '').toUpperCase()) + '</td><td>' + esc(jCap(e.prenom)) + '</td><td>' + (e.dan ? e.dan + '<sup>e</sup> dan' : '') + '</td><td>' + esc(e.com || '') + '</td><td class="t">' + (tabOf(e) ? (tabOf(e) === 'Admin.' ? 'Admin.' : 'T' + tabOf(e)) + (j.pres[j.tab[e.id]] === e.id ? ' ★' : '') : '') + '</td><td class="ck"><span></span></td><td class="sg"></td></tr>';
+  let k = 0;
+  return '<div class="em"><h1>Liste de présence des évaluateurs</h1><p class="emsub"><b>Passage de grades</b>' + (sess ? ' · ' + esc(sess) : '') + ' · ' + pres.length + ' évaluateurs présents' + ' · ★ = président de table</p>'
+    + '<table><thead><tr><th></th><th>Nom</th><th>Prénom</th><th>Grade</th><th>Comité</th><th style="text-align:center">Table</th><th style="text-align:center">Présent</th><th>Signature</th></tr></thead><tbody>'
+    + pres.map(e => row(e, ++k)).join('')
+    + '<tr><td class="n">+</td><td colspan="5" style="color:#999;font-size:11px">Évaluateur non inscrit : nom, prénom, grade</td><td class="ck"><span></span></td><td class="sg"></td></tr>'.repeat(3)
+    + '</tbody></table><div class="emfoot"><span>Responsable : ____________________________</span><span>Total présents : ______ / ' + pres.length + '</span></div></div>';
+}
+$('#jemarg').addEventListener('click', () => {
+  const h = jEmargHTML(); if (!h){ $('#jmsg').textContent = '⚠ Importez d\'abord la liste des évaluateurs.'; return; }
+  $('#emargp').innerHTML = h; const H = document.documentElement; H.classList.add('pemarg');
+  const off = () => { H.classList.remove('pemarg'); window.removeEventListener('afterprint', off); };
+  window.addEventListener('afterprint', off); try{ window.print(); }catch(e){} setTimeout(() => { if (!matchMedia('print').matches) off(); }, 1500);
+});
 $('#jadd').addEventListener('click', () => { $('#jaddf').hidden = !$('#jaddf').hidden; if (!$('#jaddf').hidden) $('#ja-nom').focus(); });
 $('#ja-no').addEventListener('click', () => { $('#jaddf').hidden = true; });
 $('#ja-ok').addEventListener('click', () => {
@@ -2171,6 +2232,11 @@ $('#jxlsx').addEventListener('click', async () => {
 // clics : président, épingle, retirer, sélection tactile
 $('#juryc').addEventListener('click', e => {
   const tb = e.target.closest('[data-jtent]'); if (tb){ jTent(+tb.dataset.jtent); return; }
+  if (e.target.closest('[data-jedf] input, [data-jedf] label')) return;
+  const ed = e.target.closest('[data-jedit]'); if (ed){ jEdit = ed.dataset.jedit; jSel = null; renderJury(); const i = $('#je-dan'); if (i){ i.focus(); i.select(); } return; }
+  if (e.target.closest('[data-jedno]')){ jEdit = null; renderJury(); return; }
+  const ok = e.target.closest('[data-jedok]'); if (ok){ jEdSave(ok.dataset.jedok); return; }
+  if (e.target.closest('[data-jedf]')) return;
   const j = J(), b = e.target.closest('[data-jpres],[data-jlock],[data-jout]');
   if (b){
     if (b.dataset.jpres){ const id = b.dataset.jpres, t = j.tab[id]; if (t){ j.pres[t] = id; save(); renderJury(); } }
@@ -3146,6 +3212,7 @@ function showStep(n){
   $$('.steps button').forEach(b => { if (+b.dataset.step === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   if (n === 3){ $('#quick').hidden = false; renderQuick(); }
   if (n === 5) renderStats();
+  if (n === 4) renderHub();
   if (n === 6){ const f = $('#trainf'); if (f && !f.srcdoc) f.srcdoc = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + $('#train-src').innerHTML + '</body></html>'; }
   stepStatus(); window.scrollTo({top:0});
 }
@@ -3257,6 +3324,7 @@ function renderHub(){
   $('#ph-all').disabled = !tot; $('#ph-all').textContent = '🖨 Tout imprimer · ' + tot + ' fiche' + (tot > 1 ? 's' : '');
   const J0 = DB.jury && DB.jury.tab && Object.keys(DB.jury.tab).length;
   $$('[data-phc="jprint"],[data-phc="jtent"]').forEach(b => b.disabled = !J0);
+  $$('[data-phc="jemarg"]').forEach(b => b.disabled = !(DB.jury && DB.jury.list && DB.jury.list.length));
   $('#ph-jhint').textContent = J0 ? '' : 'Liste et chevalets : faites d\'abord le tirage au sort des évaluateurs (étape 1).';
   $('#ph-sum').textContent = DB.list.length ? DB.list.length + ' candidats · ' + tot + ' fiches au total' : '';
 }
@@ -3615,6 +3683,7 @@ renderRelayLink();
 $('#relayip').addEventListener('change', e => { DB.g.relayIp = e.target.value; save(); RELAY.ip = e.target.value; renderRelay(); });
 })();
 </script>
+<div id="emargp" aria-hidden="true"></div>
 <div id="tentp" aria-hidden="true"></div>
 </body>
 </html>
